@@ -1,0 +1,35 @@
+[project]
+name = "xland-jax"
+version = "0.1.0"
+description = "GPU-vectorized 3D JAX re-implementation of XLand 2.0"
+requires-python = ">=3.12"
+dependencies = [
+    "jax[cuda12]",
+    "flax",
+    "optax",
+    "scipy",
+    "mujoco",
+    "mujoco-mjx",
+    "brax",
+    "fastapi",
+    "uvicorn[standard]",
+    "websockets",
+    "pytest",
+    "pillow",
+    "imageio",
+    "numpy",
+    "wandb>=0.31.1",
+]
+
+[project.scripts]
+xland-play = "xland_jax.play.server:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["xland_jax"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

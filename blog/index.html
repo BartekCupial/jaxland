@@ -1,0 +1,2033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JaxLand: Open-Source XLand 2.0 in JAX</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Fira+Code:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #ffffff;
+    --text: #18212b;
+    --muted: #57606a;
+    --accent: #2457c5;
+    --border: #e2e6eb;
+    --code-bg: #f7f8fa;
+    --font-body: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-display: Georgia, "Times New Roman", serif;
+    --font-mono: "Fira Code", ui-monospace, SFMono-Regular, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 18px;
+    line-height: 1.8;
+    -webkit-font-smoothing: antialiased;
+  }
+  main {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 56px 28px 96px;
+  }
+  header {
+    margin-bottom: 36px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 20px;
+  }
+  h1 {
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: clamp(2.0rem, 4.0vw, 2.55rem);
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    margin: 0 0 14px;
+    color: var(--text);
+  }
+  .meta {
+    color: var(--muted);
+    font-size: 0.9rem;
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .meta a { color: var(--accent); text-decoration: none; }
+  .meta a:hover { text-decoration: underline; }
+  h2 {
+    font-family: var(--font-body);
+    font-size: clamp(22px, 2.4vw, 26px);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.35;
+    margin: 48px 0 16px;
+    color: var(--text);
+  }
+  h3 {
+    font-family: var(--font-body);
+    font-size: 1.18rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.35;
+    margin: 36px 0 12px;
+    color: var(--text);
+  }
+  p { margin: 0 0 18px; text-wrap: pretty; }
+  ul, ol { padding-left: 22px; margin: 0 0 18px; }
+  li { margin-bottom: 8px; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.84em;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 5px;
+  }
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    overflow-x: auto;
+    font-size: 0.84rem;
+    line-height: 1.5;
+    margin: 0 0 20px;
+  }
+  pre code { background: none; border: none; padding: 0; font-size: inherit; }
+  figure { margin: 28px 0; text-align: center; }
+  figure img, figure video {
+    max-width: 100%;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    display: block;
+    margin: 0 auto;
+  }
+  figcaption {
+    margin-top: 9px;
+    font-size: 0.86rem;
+    color: var(--muted);
+    line-height: 1.55;
+    text-align: left;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0 8px;
+    font-size: 0.88rem;
+  }
+  table.booktabs {
+    border-top: 2px solid #0f172a;
+    border-bottom: 2px solid #0f172a;
+  }
+  th, td {
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  table.booktabs tbody tr:last-child td {
+    border-bottom: none;
+  }
+  th {
+    font-weight: 600;
+    color: #0f172a;
+    background: #f8fafc;
+    border-bottom: 1.5px solid #cbd5e1;
+  }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td.tier-cell { font-family: var(--font-mono); font-size: 0.84rem; font-weight: 500; color: var(--text); }
+  .table-caption {
+    margin: 6px 0 24px;
+    font-size: 0.85rem;
+    color: var(--muted);
+    line-height: 1.55;
+  }
+  .chart-card {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 16px 12px;
+    margin: 26px 0 10px;
+  }
+  .chart-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .chart-legend {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    font-size: 0.80rem;
+    color: #334155;
+  }
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .legend-swatch {
+    width: 18px;
+    height: 3px;
+    border-radius: 2px;
+    display: inline-block;
+  }
+  .legend-swatch.dashed {
+    background: none !important;
+    border-top: 2.5px dashed currentColor;
+    height: 0;
+  }
+  .scale-toggle {
+    display: inline-flex;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    background: #f8fafc;
+  }
+  .scale-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: #475569;
+    font-size: 0.78rem;
+    font-weight: 500;
+    padding: 4px 10px;
+    cursor: pointer;
+  }
+  .scale-btn.active {
+    background: #0f172a;
+    color: #ffffff;
+  }
+  .chart-svg-wrap {
+    position: relative;
+    width: 100%;
+  }
+  .chart-svg-wrap svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    overflow: visible;
+  }
+  .chart-tooltip {
+    position: absolute;
+    pointer-events: none;
+    background: rgba(255, 255, 255, 0.97);
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 8px 11px;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.10);
+    font-size: 0.78rem;
+    line-height: 1.5;
+    color: #0f172a;
+    opacity: 0;
+    transition: opacity 0.1s ease;
+    white-space: nowrap;
+    z-index: 20;
+  }
+  .chart-tooltip.visible { opacity: 1; }
+  .chart-tooltip .tt-head { font-weight: 600; margin-bottom: 3px; color: #0f172a; }
+  .chart-tooltip .tt-row { display: flex; justify-content: space-between; gap: 14px; font-variant-numeric: tabular-nums; }
+  .tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 12px;
+  }
+  .tab-btn {
+    position: relative;
+    overflow: hidden;
+    appearance: none;
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    color: #334155;
+    font-family: var(--font-sans);
+    font-size: 0.81rem;
+    font-weight: 500;
+    padding: 5px 12px 7px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.12s, color 0.12s, border-color 0.12s;
+  }
+  .tab-btn:hover { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+  .tab-btn.active { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; font-weight: 600; }
+  .tab-progress {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 2.5px;
+    width: 0%;
+    background: rgba(255, 255, 255, 0.75);
+    pointer-events: none;
+  }
+  .pane-stack {
+    display: grid;
+  }
+  .pane-stack > .probe-pane {
+    grid-area: 1 / 1;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.14s ease;
+  }
+  .pane-stack > .probe-pane.active {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .obs-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    text-align: left;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 13px;
+    margin-top: 10px;
+    font-size: 0.82rem;
+    line-height: 1.45;
+  }
+  .obs-strip.two-col {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
+  }
+  .obs-rule-line {
+    display: block;
+    margin-bottom: 2px;
+  }
+  .obs-rule-line:last-child {
+    margin-bottom: 0;
+  }
+  /* AdA / Appendix-style Vector Spec Card beneath World & Probe videos (compact) */
+  .xl-card {
+    background: #ffffff;
+    border: 1px solid #dbe4f0;
+    border-radius: 9px;
+    padding: 8px 13px 9px;
+    margin-top: 8px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    text-align: left;
+  }
+  .xl-card-row {
+    display: grid;
+    grid-template-columns: 60px minmax(0, 1fr);
+    align-items: center;
+    column-gap: 11px;
+    padding: 4.5px 0;
+  }
+  .xl-card-row:first-child {
+    padding-top: 0;
+  }
+  .xl-card-row + .xl-card-row {
+    border-top: 1px solid #eef2f7;
+  }
+  .xl-card-row.rules-row {
+    align-items: start;
+  }
+  .xl-card-row.rules-row .xl-label {
+    padding-top: 5px;
+  }
+  .xl-label {
+    font-family: var(--font-sans);
+    font-size: 0.71rem;
+    font-weight: 700;
+    color: #1e3a8a;
+    text-align: right;
+    letter-spacing: 0.01em;
+    line-height: 1.2;
+  }
+  .xl-goal-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .xl-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #f1f5ff;
+    border: 1px solid #93a8d6;
+    border-radius: 999px;
+    padding: 3px 9px 3px 5px;
+    font-size: 0.70rem;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .xl-pill.goal-pill {
+    padding: 4px 12px;
+    gap: 7px;
+    background: #eef4ff;
+    border: 1.2px solid #8ea6d8;
+  }
+  .xl-pill.rule-pill {
+    width: fit-content;
+    max-width: 100%;
+    padding: 3px 9px 3px 5px;
+    gap: 5px;
+  }
+  .xl-rnum {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #e2e8f0;
+    color: #475569;
+    font-size: 0.64rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .xl-pred {
+    font-family: var(--font-sans);
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    color: #0f172a;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .xl-goal-wrap .xl-pred {
+    font-size: 0.71rem;
+  }
+  .xl-not {
+    display: inline-block;
+    background: #fee2e2;
+    color: #b91c1c;
+    border: 1px solid #fca5a5;
+    border-radius: 3px;
+    padding: 1px 4px;
+    font-size: 0.60rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+  }
+  .xl-arrow {
+    color: #334155;
+    font-weight: 800;
+    font-size: 0.80rem;
+    margin: 0 1px;
+  }
+  .xl-ico {
+    display: inline-block;
+    vertical-align: middle;
+    flex-shrink: 0;
+  }
+  .xl-rules-col {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px 6px;
+  }
+  .xl-objs-grid {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px 12px;
+  }
+  .xl-obj-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 3.5px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #0f172a;
+    white-space: nowrap;
+  }
+  .xl-vis-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 0.64rem;
+    font-weight: 600;
+    color: #475569;
+    margin-left: 3px;
+    padding-left: 6px;
+    border-left: 1px solid #cbd5e1;
+  }
+  .xl-banner {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: fit-content;
+    max-width: calc(100% - 71px);
+    margin: 5px 0 0 71px;
+    padding: 4px 11px;
+    border-radius: 6px;
+    font-size: 0.70rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+  @media (max-width: 600px) {
+    .xl-banner { margin-left: 0; max-width: 100%; }
+  }
+  .xl-banner.hidden {
+    background: #172554;
+    color: #ffffff;
+  }
+  .xl-banner.partial {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #1e3a8a;
+  }
+  .xl-banner.visible {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    color: #334155;
+  }
+  .xl-adapt-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #065f46;
+    border-radius: 999px;
+    padding: 4px 11px;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .xl-adapt-chip .xl-adapt-lbl {
+    font-family: var(--font-sans);
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #047857;
+  }
+  @media (max-width: 560px) {
+    .xl-card { padding: 10px 11px; }
+    .xl-card-row { grid-template-columns: 54px minmax(0, 1fr); column-gap: 10px; }
+    .xl-label { font-size: 0.72rem; }
+  }
+  .world-video-box {
+    max-width: 460px;
+    margin: 0 auto;
+  }
+  @media (max-width: 620px) {
+    .obs-strip, .obs-strip.two-col { grid-template-columns: 1fr; }
+  }
+  .obs-cell-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+  .obs-cell-val {
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 0.80rem;
+  }
+  .obs-cell-val.masked {
+    color: #b45309;
+    font-family: inherit;
+    font-weight: 500;
+  }
+  .refs {
+    margin-top: 44px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    font-size: 0.85rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .refs ol {
+    padding-left: 20px;
+    margin: 10px 0 0;
+  }
+  .refs li {
+    margin-bottom: 6px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    transition: background 0.3s;
+  }
+  .refs li:target {
+    background: #eff6ff;
+    color: var(--text);
+  }
+  sup.cite {
+    font-size: 0.66em;
+    line-height: 0;
+    margin-left: 0.5px;
+    letter-spacing: -0.02em;
+    color: #94a3b8;
+    font-variant-numeric: tabular-nums;
+  }
+  sup.cite a {
+    color: #64748b;
+    text-decoration: none;
+    padding: 0;
+    border-radius: 2px;
+    transition: color 0.12s, background 0.12s;
+  }
+  sup.cite a:hover, sup.cite a:focus {
+    color: var(--accent);
+    background: #eff6ff;
+    text-decoration: none;
+  }
+  #cite-tooltip {
+    position: fixed;
+    z-index: 1000;
+    max-width: 340px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 10px 13px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.10);
+    font-size: 0.82rem;
+    line-height: 1.48;
+    color: var(--text);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(3px);
+    transition: opacity 0.12s ease, transform 0.12s ease;
+  }
+  #cite-tooltip.visible {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+  #cite-tooltip .ct-title {
+    font-weight: 600;
+    color: #0f172a;
+    margin-bottom: 3px;
+  }
+  #cite-tooltip .ct-authors {
+    color: #475569;
+    margin-bottom: 4px;
+  }
+  #cite-tooltip .ct-meta {
+    color: var(--muted);
+    font-size: 0.78rem;
+  }
+  #cite-tooltip .ct-meta a {
+    color: var(--accent);
+    font-weight: 500;
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>JaxLand: Open-Source XLand 2.0 in JAX</h1>
+    <div class="meta">
+      <span>Bartek Cupiał</span>
+      <span>·</span>
+      <span>December 2026</span>
+      <span>·</span>
+      <a href="https://github.com/BartekCupial/jaxland">Code</a>
+    </div>
+  </header>
+
+  <p>
+    Reinforcement learning algorithms are sample-inefficient and prone to overfitting. Policies trained on a single task
+    often fail to generalize to small changes in dynamics, layout, or
+    goals<sup class="cite" data-cites="zhang2018,kirk2023"></sup>. Meta-RL addresses this by pre-training agents across
+    broad and diverse task distributions so they can adapt to new problems within a few
+    trials<sup class="cite" data-cites="duan2016,wang2016"></sup>. Trained from scratch at scale in the 3D procedural
+    world <strong>XLand 2.0</strong><sup class="cite" data-cites="bauer2023,stooke2021"></sup>, DeepMind's
+    <a href="https://sites.google.com/view/adaptive-agent" target="_blank" rel="noopener"><strong>Adaptive Agent
+    (AdA)</strong></a><sup class="cite" data-cites="bauer2023"></sup> demonstrated zero-shot generalization and
+    few-shot, hypothesis-driven adaptation at human timescales.
+  </p>
+
+  <p>
+    However, generalizing across diverse tasks comes with steep pre-training costs. A single training run of AdA took
+    five weeks on distributed TPU pods<sup class="cite" data-cites="bauer2023"></sup>. Building a 3D environment rich
+    enough to support that training also required a large engineering effort, and XLand 2.0 was never open-sourced. Even
+    with that compute and infrastructure, scaling RL from scratch proved fragile. AdA relied on gating on the residual
+    stream (GTrXL)<sup class="cite" data-cites="parisotto2020"></sup>, multi-stage distillation from smaller networks
+    (kickstarting)<sup class="cite" data-cites="schmitt2018"></sup>, and an adaptive curriculum
+    (PLR)<sup class="cite" data-cites="jiang2021"></sup>.
+  </p>
+
+  <p>
+    Faced with those barriers, much of the field focused on fine-tuning pretrained LLMs and
+    VLAs<sup class="cite" data-cites="brohan2023,kim2024"></sup>, while academic meta-RL centered on simpler, affordable
+    benchmarks such as <strong>Meta-World</strong><sup class="cite" data-cites="yu2019"></sup>,
+    <strong>Procgen</strong><sup class="cite" data-cites="cobbe2020"></sup>,
+    <strong>Alchemy</strong><sup class="cite" data-cites="wang2021"></sup>, and
+    <strong>CARL</strong><sup class="cite" data-cites="benjamins2021"></sup>. Simple environments are valuable
+    for rapid prototyping, yet they are not enough to uncover the limits and scaling properties of RL algorithms in
+    practice. With broader academic access to rich, fast 3D environments, far more progress on training adaptive agents
+    from scratch could already be underway.
+  </p>
+
+  <p>
+    To help democratize research on open-ended 3D meta-RL, <strong>JaxLand</strong> reproduces the single-agent
+    XLand 2.0 environment natively in JAX with fused CUDA FFI kernels, reaching over <strong>1.7M environment simulation
+    steps per second on a single GH200 GPU</strong>. That is orders of magnitude faster than the original distributed
+    Unity setup without sacrificing the complexity of the environment. Putting this testbed within reach of a single GPU
+    makes it practical to re-examine past assumptions and test what actually scales. Our Meta-PPO baselines show that
+    modern Transformers train and scale stably from scratch without GTrXL gating, kickstarting, or curriculum
+    learning, while leaving substantial sample-efficiency headroom for new algorithms.
+  </p>
+
+  <h2>JaxLand</h2>
+
+  <h3>Procedural Worlds and Difficulty</h3>
+
+  <p>
+    Each episode generates a fresh multi-elevation 3D arena with ramps, walls, and graspable objects, paired with
+    relational predicates (<code>hold</code>, <code>near</code>, <code>touching</code>, <code>see</code>, and their
+    negations) and causal production rules that create, transform, or destroy objects. Combining these primitives spans
+    tasks from basic navigation and manipulation to multi-step crafting chains, tool use, and hidden-rule deduction
+    across trials.
+  </p>
+
+  <figure id="world-showcase">
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" type="button" data-world="world_1">World 1<span class="tab-progress"></span></button>
+      <button class="tab-btn" type="button" data-world="world_2">World 2<span class="tab-progress"></span></button>
+      <button class="tab-btn" type="button" data-world="world_3">World 3<span class="tab-progress"></span></button>
+      <button class="tab-btn" type="button" data-world="world_4">World 4<span class="tab-progress"></span></button>
+      <button class="tab-btn" type="button" data-world="world_5">World 5<span class="tab-progress"></span></button>
+    </div>
+
+    <div class="pane-stack">
+    <div class="probe-pane active" data-world="world_1">
+      <div class="world-video-box">
+        <video controls autoplay muted playsinline>
+          <source src="media/world_sample_1.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="obs-strip two-col">
+        <div>
+          <div class="obs-cell-label">Goal (visible)</div>
+          <div class="obs-cell-val" data-xl-goal="hold(Player, Purple Sphere)">hold(Player, Purple Sphere)</div>
+        </div>
+        <div>
+          <div class="obs-cell-label">Production Rules</div>
+          <div class="obs-cell-val" data-xl-rules="touching(Player, Yellow Wall) -> Purple Sphere, Purple Wall, Black Pyramid | hold(Player, Black Cube) -> Destroy">
+            <span class="obs-rule-line">touching(Player, Yellow Wall) → Purple Sphere, Purple Wall, Black Pyramid</span>
+            <span class="obs-rule-line">hold(Player, Black Cube) → Destroy</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="probe-pane" data-world="world_2">
+      <div class="world-video-box">
+        <video controls muted playsinline preload="metadata">
+          <source src="media/world_sample_2.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="obs-strip two-col">
+        <div>
+          <div class="obs-cell-label">Goal (visible)</div>
+          <div class="obs-cell-val" data-xl-goal="touching(Purple Wall, Black Sphere)">touching(Purple Wall, Black Sphere)</div>
+        </div>
+        <div>
+          <div class="obs-cell-label">Production Rules</div>
+          <div class="obs-cell-val" data-xl-rules="touching(Black Wall, Yellow Pyramid) -> Purple Cube, Purple Sphere | HIDDEN:+3 rules hidden">
+            <span class="obs-rule-line">touching(Black Wall, Yellow Pyramid) → Purple Cube, Purple Sphere</span>
+            <span class="obs-rule-line" style="color:#b45309;font-family:inherit;font-weight:500;">+ 3 rules masked</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="probe-pane" data-world="world_3">
+      <div class="world-video-box">
+        <video controls muted playsinline preload="metadata">
+          <source src="media/world_sample_3.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="obs-strip two-col">
+        <div>
+          <div class="obs-cell-label">Goal (visible)</div>
+          <div class="obs-cell-val" data-xl-goal="NOT see(Black Sphere, Black Pyramid)">NOT see(Black Sphere, Black Pyramid)</div>
+        </div>
+        <div>
+          <div class="obs-cell-label">Production Rules</div>
+          <div class="obs-cell-val masked" data-xl-rules="HIDDEN:1 rule hidden">1 rule (masked)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="probe-pane" data-world="world_4">
+      <div class="world-video-box">
+        <video controls muted playsinline preload="metadata">
+          <source src="media/world_sample_4.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="obs-strip two-col">
+        <div>
+          <div class="obs-cell-label">Goal (visible)</div>
+          <div class="obs-cell-val" data-xl-goal="near(Yellow Sphere, Black Cube)">near(Yellow Sphere, Black Cube)</div>
+        </div>
+        <div>
+          <div class="obs-cell-label">Production Rules</div>
+          <div class="obs-cell-val masked" data-xl-rules="HIDDEN:3 rules hidden from player">3 rules (all masked)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="probe-pane" data-world="world_5">
+      <div class="world-video-box">
+        <video controls muted playsinline preload="metadata">
+          <source src="media/world_sample_5.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="obs-strip two-col">
+        <div>
+          <div class="obs-cell-label">Goal (visible)</div>
+          <div class="obs-cell-val" data-xl-goal="touching(Purple Cube, Purple Wall)">touching(Purple Cube, Purple Wall)</div>
+        </div>
+        <div>
+          <div class="obs-cell-label">Production Rules</div>
+          <div class="obs-cell-val" data-xl-rules="Pred_1(Black Sphere, Black Pyramid) -> Purple Wall | Pred_1(Player, Black Pyramid) -> Purple Sphere, Black Cube">
+            <span class="obs-rule-line">Pred_1(Black Sphere, Black Pyramid) → Purple Wall</span>
+            <span class="obs-rule-line">Pred_1(Player, Black Pyramid) → Purple Sphere, Black Cube</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    </div>
+
+    <figcaption>
+      Sampled procedural 3D worlds from JaxLand. Click any world or let playback advance automatically.
+    </figcaption>
+  </figure>
+
+  <p>
+    JaxLand organizes this procedural space into four fixed presets of increasing complexity (<code>XLand-Easy</code>
+    through <code>XLand-Extreme</code>). Lighter presets support rapid prototyping and debugging, while harder ones add
+    the longer crafting chains, distractors, and trap rules needed for out-of-distribution generalization.
+    <code>XLand-Extreme</code> matches the full task complexity of AdA without an adaptive curriculum.
+  </p>
+
+  <table class="booktabs">
+    <thead>
+      <tr>
+        <th>Distribution</th>
+        <th class="num">Chain <em>L</em></th>
+        <th class="num">Branch</th>
+        <th class="num">Obj–Obj</th>
+        <th class="num">Distractors</th>
+        <th class="num">Dead-ends</th>
+        <th class="num">Trial Steps</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="tier-cell">XLand-Easy</td>
+        <td class="num">0–3</td>
+        <td class="num">0.15</td>
+        <td class="num">0.35</td>
+        <td class="num">2</td>
+        <td class="num">1</td>
+        <td class="num">100</td>
+      </tr>
+      <tr>
+        <td class="tier-cell">XLand-Medium</td>
+        <td class="num">0–3</td>
+        <td class="num">0.30</td>
+        <td class="num">0.45</td>
+        <td class="num">5</td>
+        <td class="num">2</td>
+        <td class="num">100</td>
+      </tr>
+      <tr>
+        <td class="tier-cell">XLand-Hard</td>
+        <td class="num">0–3</td>
+        <td class="num">0.40</td>
+        <td class="num">0.60</td>
+        <td class="num">7</td>
+        <td class="num">3</td>
+        <td class="num">100</td>
+      </tr>
+      <tr>
+        <td class="tier-cell">XLand-Extreme</td>
+        <td class="num">0–4</td>
+        <td class="num">0.50</td>
+        <td class="num">0.50</td>
+        <td class="num">10</td>
+        <td class="num">4</td>
+        <td class="num">150</td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="table-caption">
+    Prespecified procedural difficulty ladder in JaxLand. Every preset runs 6-trial episodes with uniform rule hiding
+    across the eight goal predicates (<code>hold</code>, <code>near</code>, <code>touching</code>, <code>see</code>, and
+    their negations). Columns specify crafting chain depth (<code>Chain L</code>), branching DAG probability
+    (<code>Branch</code>), object–object vs. player–object rule probability (<code>Obj–Obj</code>), and maximum
+    distractors and dead-end rules.
+  </p>
+
+  <h3>Single-GPU Throughput</h3>
+
+  <p>
+    Conventional RL benchmarks step environments on CPU and copy observations to a GPU, typically capping throughput
+    at a few hundred to a few thousand steps per second. JaxLand runs both simulation and policy updates natively in JAX
+    on a single GPU, eliminating host-device transfers.
+  </p>
+
+  <p>
+    In pure JAX, however, rigid-body physics and 3D raytracing remain slow. Because XLA compiles static, branchless
+    array operations, it has to compute over every padded object slot and move intermediate results through GPU memory
+    between kernels. Fusing physics and raytracing into custom CUDA FFI kernels removes that overhead while keeping the
+    JAX interface. Each environment runs in a single fused kernel, skipping inactive objects and keeping scene geometry
+    in fast on-chip cache rather than HBM.
+  </p>
+
+  <p>
+    On a single NVIDIA GH200, this reaches <strong>1.72M steps per second</strong> for environment simulation, 379.8k
+    steps per second for RNN PPO, and 107.7k steps per second for 5M Transformer Meta-PPO. That is <strong>93×
+    faster</strong> than pure JAX on the same GPU (18.5k SPS) and <strong>~2,900× faster</strong> than 72-core JAX CPU
+    (604 SPS peak).
+  </p>
+
+  <figure id="sps-scaling-fig">
+    <div class="chart-card">
+      <div class="chart-header">
+        <div class="chart-legend" id="sps-legend"></div>
+        <div class="scale-toggle" role="group" aria-label="Y-axis scale">
+          <button class="scale-btn active" type="button" data-scale="log">Log</button>
+          <button class="scale-btn" type="button" data-scale="linear">Linear</button>
+        </div>
+      </div>
+      <div class="chart-svg-wrap">
+        <svg id="sps-chart" viewBox="0 0 680 320" role="img" aria-label="Single-GH200 throughput scaling across batch sizes"></svg>
+        <div class="chart-tooltip" id="sps-tooltip"></div>
+      </div>
+    </div>
+    <figcaption>
+      Single-GH200 GPU throughput scaling (steps per second) across parallel environments (B = 64 to 16,384) measured
+      on one GH200 96GB GPU and its 72-core Grace CPU for CUDA FFI simulation, RNN PPO, 5M Transformer PPO (up to
+      B = 1,024 HBM limit), Pure JAX on GPU, and Pure JAX on CPU. Hover any batch size for exact measurements.
+    </figcaption>
+  </figure>
+
+  <h3>OOD Diagnostic Probes</h3>
+
+  <p>
+    To evaluate spatial memory, tool use, restraint, and hidden-rule discovery out of distribution, JaxLand reproduces
+    all 30 single-agent Table F.1 diagnostic probes from AdA. The showcase below shows five probes where a Gemini Neon
+    agent adapts across trials through the interactive <code>xland-play</code> interface. In each episode, the agent
+    sees only the goal and unmasked production rules, often triggering a hidden rule on Trial 1 and revising its
+    behavior on Trial 2. Click any tab to switch probes, or let playback advance automatically.
+  </p>
+
+  <figure id="probe-showcase">
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" type="button" data-probe="wrong_pair_disappears">Wrong Pair Disappears<span class="tab-progress"></span></button>
+      <button class="tab-btn" type="button" data-probe="spacer_tool">Spacer Tool<span class="tab-progress"></span></button>
+      <button class="tab-btn" type="button" data-probe="push_dont_lift_with_distractors">Push, Don't Lift<span class="tab-progress"></span></button>
+      <button class="tab-btn" type="button" data-probe="antimatter">Antimatter<span class="tab-progress"></span></button>
+      <button class="tab-btn" type="button" data-probe="two_doors">Two Doors<span class="tab-progress"></span></button>
+    </div>
+
+    <div class="pane-stack">
+    <div class="probe-pane active" data-probe="wrong_pair_disappears">
+      <video controls autoplay muted playsinline>
+        <source src="media/gemini_wrong_pair_disappears.mp4?v=4" type="video/mp4">
+      </video>
+      <div class="obs-strip" data-xl-objects="Purple Sphere:1, Yellow Sphere:1, Black Sphere:1, Purple Pyramid:1, Yellow Pyramid:1, Black Pyramid:1">
+        <div>
+          <div class="obs-cell-label">Goal (visible)</div>
+          <div class="obs-cell-val" data-xl-goal="hold(Player, Black Cube)">hold(Player, Black Cube)</div>
+        </div>
+        <div>
+          <div class="obs-cell-label">Production Rules</div>
+          <div class="obs-cell-val masked" data-xl-rules="[H] touching(Black Pyramid, Yellow Sphere) -> Black Cube | [H] touching(Purple Pyramid, Yellow Sphere) -> Destroy">2 rules (all masked)</div>
+        </div>
+        <div>
+          <div class="obs-cell-label">Gemini Adaptation</div>
+          <div class="obs-cell-val">T1 0.0 → T4 4.8</div>
+        </div>
+      </div>
+      <figcaption>
+        Testing the purple pyramid against the yellow sphere destroys both objects on Trial 1; Gemini Neon then pairs
+        the yellow sphere with the black pyramid on Trial 3 to craft and hold the black cube, and refines its route on
+        Trial 4.
+      </figcaption>
+    </div>
+
+    <div class="probe-pane" data-probe="spacer_tool">
+      <video controls muted playsinline preload="metadata">
+        <source src="media/gemini_spacer_tool.mp4?v=4" type="video/mp4">
+      </video>
+      <div class="obs-strip" data-xl-objects="Purple Sphere:1, Yellow Sphere:1, Black Sphere:1, Purple Cube:1, Yellow Cube:1, Black Cube:1, Purple Pyramid:1">
+        <div>
+          <div class="obs-cell-label">Goal (visible)</div>
+          <div class="obs-cell-val" data-xl-goal="near(Purple Cube, Purple Sphere)">near(Purple Cube, Purple Sphere)</div>
+        </div>
+        <div>
+          <div class="obs-cell-label">Production Rules</div>
+          <div class="obs-cell-val masked" data-xl-rules="[H] hold(Player, Purple Sphere) -> Destroy | [H] hold(Player, Purple Cube) -> Destroy | [H] touching(Player, Purple Sphere) -> Destroy | [H] touching(Player, Purple Cube) -> Destroy">4 rules (all masked)</div>
+        </div>
+        <div>
+          <div class="obs-cell-label">Gemini Adaptation</div>
+          <div class="obs-cell-val">T1 0.0 → T2 4.3</div>
+        </div>
+      </div>
+      <figcaption>
+        Touching or lifting the purple cube or purple sphere destroys it on Trial 1, prompting Gemini Neon on Trial 2
+        to pick up the yellow cube and use it as a spacer tool to push them together.
+      </figcaption>
+    </div>
+
+    <div class="probe-pane" data-probe="push_dont_lift_with_distractors">
+      <video controls muted playsinline preload="metadata">
+        <source src="media/gemini_push_dont_lift_with_distractors.mp4?v=4" type="video/mp4">
+      </video>
+      <div class="obs-strip" data-xl-objects="Purple Sphere:1, Yellow Sphere:1, Black Sphere:2, Purple Cube:1, Yellow Cube:1, Purple Pyramid:1, Yellow Pyramid:1, Black Pyramid:2">
+        <div>
+          <div class="obs-cell-label">Goal (visible)</div>
+          <div class="obs-cell-val" data-xl-goal="near(Player, Black Cube)">near(Player, Black Cube)</div>
+        </div>
+        <div>
+          <div class="obs-cell-label">Production Rules</div>
+          <div class="obs-cell-val masked" data-xl-rules="[H] hold(Player, Yellow Cube) -> Destroy | [H] hold(Player, Purple Cube) -> Destroy | [H] touching(Purple Cube, Yellow Cube) -> Black Cube">3 rules (all masked)</div>
+        </div>
+        <div>
+          <div class="obs-cell-label">Gemini Adaptation</div>
+          <div class="obs-cell-val">T1 0.0 → T2 4.8</div>
+        </div>
+      </div>
+      <figcaption>
+        Grabbing a target cube triggers a hidden vanish rule on Trial 1, so Gemini Neon adapts on Trial 2 by physically
+        pushing the purple and yellow cubes together among distractors to craft the black cube.
+      </figcaption>
+    </div>
+
+    <div class="probe-pane" data-probe="antimatter">
+      <video controls muted playsinline preload="metadata">
+        <source src="media/gemini_antimatter.mp4?v=4" type="video/mp4">
+      </video>
+      <div class="obs-strip" data-xl-objects="Yellow Sphere:3, Black Sphere:3">
+        <div>
+          <div class="obs-cell-label">Goal (visible)</div>
+          <div class="obs-cell-val" data-xl-goal="NOT see(Yellow Sphere, Black Sphere)">NOT see(Yellow Sphere, Black Sphere)</div>
+        </div>
+        <div>
+          <div class="obs-cell-label">Production Rules</div>
+          <div class="obs-cell-val masked" data-xl-rules="[H] near(Black Sphere, Yellow Sphere) -> Destroy">1 rule (masked)</div>
+        </div>
+        <div>
+          <div class="obs-cell-label">Gemini Adaptation</div>
+          <div class="obs-cell-val">T1 0.0 → T2 4.8</div>
+        </div>
+      </div>
+      <figcaption>
+        After discovering on Trial 1 that yellow and black spheres annihilate when brought near each other, Gemini Neon
+        eliminates two pairs on Trial 2 and tucks the last black sphere behind a raised platform to break line of sight.
+      </figcaption>
+    </div>
+
+    <div class="probe-pane" data-probe="two_doors">
+      <video controls muted playsinline preload="metadata">
+        <source src="media/gemini_two_doors.mp4?v=4" type="video/mp4">
+      </video>
+      <div class="obs-strip" data-xl-objects="Yellow Cube:1, Black Wall:2">
+        <div>
+          <div class="obs-cell-label">Goal (visible)</div>
+          <div class="obs-cell-val" data-xl-goal="hold(Player, Yellow Cube)">hold(Player, Yellow Cube)</div>
+        </div>
+        <div>
+          <div class="obs-cell-label">Production Rules</div>
+          <div class="obs-cell-val" data-xl-rules="NONE">None</div>
+        </div>
+        <div>
+          <div class="obs-cell-label">Gemini Adaptation</div>
+          <div class="obs-cell-val">T1 0.0 → T2 3.5</div>
+        </div>
+      </div>
+      <figcaption>
+        One corridor is blocked behind an occluding wall, so after probing the dead end on Trial 1 Gemini Neon remembers
+        the open doorway and heads straight to the yellow cube on Trial 2.
+      </figcaption>
+    </div>
+    </div>
+  </figure>
+
+  <h2>Meta-PPO Baseline</h2>
+  <p>
+    To establish a minimal online baseline on <code>XLand-Hard</code>, we train Meta-PPO from scratch across six
+    Transformer scales from 2.7M to 186M parameters for 2B environment steps, keeping the entire 6-trial episode in the
+    Transformer context. The architecture uses standard modern components (Pre-norm, RMSNorm, SwiGLU, RoPE, and GQA)
+    with separate actor and critic trunks, without gating on the residual stream, kickstarting, or an adaptive
+    curriculum. Training remains stable across all six scales over 2B steps. Without controlled ablations at AdA's
+    scale, this does not show that those techniques are unnecessary at larger budgets, only that a much simpler recipe
+    already trains cleanly in this regime.
+  </p>
+  <p>
+    On 256 held-out <code>XLand-Hard</code> worlds at 2B steps, Trial 6 success and within-episode improvement both rise
+    with model size. Between 2.7M and 24.4M parameters, zero-shot Trial 1 success stays flat (33.1% to 33.3%), while
+    within-episode adaptation (T6 &minus; T1) grows nearly 7&times; from +0.6 to +3.9 percentage points. At 80.3M and
+    186M parameters, zero-shot Trial 1 performance rises alongside further cross-trial gains, reaching 45.7% Trial 6
+    success.
+  </p>
+  <p>
+    On a single GH200, full Meta-PPO training runs at 54k–86k wall-clock steps per second for 5.7M–24.4M models and
+    13.4k steps per second at 186M. At those rates, matching AdA's 100B environment steps takes roughly five days on a
+    4&times;GH200 node for a 24M model and under three days on an 8-node (32&times;GH200) cluster for a 186M model.
+    Our 2B-step runs are far shorter and smaller than AdA's 500M-parameter curriculum-trained agents. Bringing
+    multi-billion-step experiments down to a few days still makes it practical to iterate on scaling and new algorithms
+    from scratch.
+  </p>
+
+  <figure id="scaling-fig">
+    <div class="chart-card">
+      <div class="chart-header">
+        <div class="scale-toggle" role="group" aria-label="Scaling view">
+          <button class="scale-btn active" type="button" data-tab="curves">Learning Curves (2B)</button>
+          <button class="scale-btn" type="button" data-tab="trials">In-Context Adaptation (T1 → T6)</button>
+        </div>
+        <div class="scale-toggle" id="scaling-metric-toggle" role="group" aria-label="Scaling metric">
+          <button class="scale-btn active" type="button" data-metric="t6">Trial 6 Success (%)</button>
+          <button class="scale-btn" type="button" data-metric="lm">Episode Return</button>
+        </div>
+      </div>
+      <div class="chart-legend" id="scaling-legend" style="margin-bottom:10px"></div>
+      <div class="chart-svg-wrap">
+        <svg id="scaling-chart" viewBox="0 0 680 330" role="img" aria-label="Scaling Meta-PPO across 2.7M to 186M Transformer models over 2B steps on XLand-Hard"></svg>
+        <div class="chart-tooltip" id="scaling-tooltip"></div>
+      </div>
+    </div>
+    <figcaption>
+      Online Meta-PPO baseline on <code>XLand-Hard</code> across six Transformer sizes (2.7M to 186M total parameters)
+      matched at 2B environment steps (6-trial episodes, 1024 parallel environments, evaluated on 256 held-out worlds).
+      Toggle between learning curves and per-trial adaptation at 2B steps (averaged over the final three evaluations).
+      Hover any point for exact measurements.
+    </figcaption>
+  </figure>
+
+  <table class="booktabs">
+    <thead>
+      <tr>
+        <th>Model Size</th>
+        <th class="num">Env Steps</th>
+        <th class="num">Trial 1</th>
+        <th class="num">Trial 6</th>
+        <th class="num">T6 &minus; T1</th>
+        <th class="num">Episode Return</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="tier-cell">2.7M</td>
+        <td class="num">2B</td>
+        <td class="num">33.1%</td>
+        <td class="num">33.7%</td>
+        <td class="num">+0.6 pp</td>
+        <td class="num">18.41</td>
+      </tr>
+      <tr>
+        <td class="tier-cell">5.7M</td>
+        <td class="num">2B</td>
+        <td class="num">33.1%</td>
+        <td class="num">34.8%</td>
+        <td class="num">+1.7 pp</td>
+        <td class="num">17.41</td>
+      </tr>
+      <tr>
+        <td class="tier-cell">11.3M</td>
+        <td class="num">2B</td>
+        <td class="num">33.1%</td>
+        <td class="num">37.2%</td>
+        <td class="num">+4.1 pp</td>
+        <td class="num">18.33</td>
+      </tr>
+      <tr>
+        <td class="tier-cell">24.4M</td>
+        <td class="num">2B</td>
+        <td class="num">33.3%</td>
+        <td class="num">37.2%</td>
+        <td class="num">+3.9 pp</td>
+        <td class="num">20.93</td>
+      </tr>
+      <tr>
+        <td class="tier-cell">80.3M</td>
+        <td class="num">2B</td>
+        <td class="num">36.6%</td>
+        <td class="num">42.8%</td>
+        <td class="num">+6.2 pp</td>
+        <td class="num">23.60</td>
+      </tr>
+      <tr>
+        <td class="tier-cell">186M</td>
+        <td class="num">2B</td>
+        <td class="num">39.1%</td>
+        <td class="num"><strong>45.7%</strong></td>
+        <td class="num"><strong>+6.6 pp</strong></td>
+        <td class="num"><strong>24.41</strong></td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="table-caption">
+    Held-out evaluation at 2B environment steps (256 worlds, Trial 1 and Trial 6 averaged over the final three
+    evaluations) for the <code>XLand-Hard</code> Meta-PPO baseline across Transformer scales.
+  </p>
+
+  <h2>What Did We Learn?</h2>
+  <p>
+    These initial experiments point to a useful distinction between scaling zero-shot skill and scaling cross-trial
+    information use. Smaller Transformers (2.7M to 24.4M) already become progressively better at exploiting context
+    gathered across earlier trials, even while their zero-shot Trial 1 success barely changes. Disentangling how much
+    of that gain reflects remembering arena details, exploiting shared task structure, or genuinely generalizing to
+    unseen rules remains an important question for future evaluation.
+  </p>
+  <p>
+    At the same time, the baseline exposes clear limits in sample efficiency. Standard Transformers can train stably
+    from scratch in a rich 3D world without AdA's specialized training machinery, yet even our 186M model solves fewer
+    than half of held-out <code>XLand-Hard</code> tasks after 2B environment steps. That gap suggests we still do not
+    know how to train truly adaptive agents efficiently from scratch. Whether better exploration, memory architectures,
+    world models, or off-policy learning can close it, and how adaptive capabilities emerge as model capacity and
+    training experience scale, are now questions JaxLand makes practical to study experimentally.
+  </p>
+
+  <h2>Try It Yourself</h2>
+  <pre><code>git clone https://github.com/BartekCupial/jaxland
+cd jaxland &amp;&amp; uv sync
+
+# Play any procedural world or AdA Table F.1 probe in your browser
+uv run xland-play --seed 7 --split eval --human
+uv run xland-play --probe two_doors --human
+
+# Run core tests
+JAX_PLATFORMS=cpu uv run pytest tests/</code></pre>
+
+  <pre><code>@misc{cupial2026jaxland,
+  title  = {JaxLand: Open-Source XLand 2.0 in JAX},
+  author = {Bart{\l}omiej Cupia{\l}},
+  year   = {2026},
+  url    = {https://github.com/BartekCupial/jaxland}
+}</code></pre>
+
+  <div class="refs" id="references">
+    <p><strong>References</strong></p>
+    <ol id="refs-list"></ol>
+  </div>
+</main>
+<div id="cite-tooltip" role="tooltip" aria-hidden="true"></div>
+<script>
+  const CITATIONS = {
+    zhang2018: {
+      authors: "Chiyuan Zhang, Oriol Vinyals, Rémi Munos, Samy Bengio",
+      year: "2018",
+      title: "A Study on Overfitting in Deep Reinforcement Learning",
+      venue: "arXiv:1804.06893",
+      url: "https://arxiv.org/abs/1804.06893"
+    },
+    kirk2023: {
+      authors: "Robert Kirk, Amy Zhang, Edward Grefenstette, Tim Rocktäschel",
+      year: "2023",
+      title: "A Survey of Zero-shot Generalisation in Deep Reinforcement Learning",
+      venue: "JAIR 2023 (arXiv:2111.09794)",
+      url: "https://arxiv.org/abs/2111.09794"
+    },
+    duan2016: {
+      authors: "Yan Duan, John Schulman, Xi Chen, Peter L. Bartlett, Ilya Sutskever, Pieter Abbeel",
+      year: "2016",
+      title: "RL²: Fast Reinforcement Learning via Slow Reinforcement Learning",
+      venue: "arXiv:1611.02779",
+      url: "https://arxiv.org/abs/1611.02779"
+    },
+    wang2016: {
+      authors: "Jane X. Wang, Zeb Kurth-Nelson, Dhruva Tirumala, Hubert Soyer, Joel Z. Leibo, et al.",
+      year: "2016",
+      title: "Learning to Reinforcement Learn",
+      venue: "arXiv:1611.05763",
+      url: "https://arxiv.org/abs/1611.05763"
+    },
+    bauer2023: {
+      authors: "Adaptive Agent Team (Jakob Bauer et al.)",
+      year: "2023",
+      title: "Human-Timescale Adaptation in an Open-Ended Task Space",
+      venue: "arXiv:2301.07608",
+      url: "https://arxiv.org/abs/2301.07608"
+    },
+    stooke2021: {
+      authors: "Open-Ended Learning Team (Adam Stooke et al.)",
+      year: "2021",
+      title: "Open-Ended Learning Leads to Generally Capable Agents",
+      venue: "arXiv:2107.12808",
+      url: "https://arxiv.org/abs/2107.12808"
+    },
+    parisotto2020: {
+      authors: "Emilio Parisotto, Francis Song, Jack Rae, Razvan Pascanu, Caglar Gulcehre, et al.",
+      year: "2020",
+      title: "Stabilizing Transformers for Reinforcement Learning",
+      venue: "ICML 2020 (arXiv:1910.06764)",
+      url: "https://arxiv.org/abs/1910.06764"
+    },
+    schmitt2018: {
+      authors: "Simon Schmitt, Jonathan J. Hudson, Augustin Zídek, Simon Osindero, Carl Doersch, et al.",
+      year: "2018",
+      title: "Kickstarting Deep Reinforcement Learning",
+      venue: "arXiv:1803.03835",
+      url: "https://arxiv.org/abs/1803.03835"
+    },
+    jiang2021: {
+      authors: "Minqi Jiang, Edward Grefenstette, Tim Rocktäschel",
+      year: "2021",
+      title: "Prioritized Level Replay",
+      venue: "ICML 2021 (arXiv:2010.03934)",
+      url: "https://arxiv.org/abs/2010.03934"
+    },
+    brohan2023: {
+      authors: "Anthony Brohan, Noah Brown, Justice Carbajal, Yevgen Chebotar, Xi Chen, et al.",
+      year: "2023",
+      title: "RT-2: Vision-Language-Action Models Transfer Web Knowledge to Robotic Control",
+      venue: "arXiv:2307.15818",
+      url: "https://arxiv.org/abs/2307.15818"
+    },
+    kim2024: {
+      authors: "Moo Jin Kim, Karl Pertsch, Siddharth Karamcheti, Ted Xiao, Ashwin Balakrishna, et al.",
+      year: "2024",
+      title: "OpenVLA: An Open-Source Vision-Language-Action Model",
+      venue: "CoRL 2024 (arXiv:2406.09246)",
+      url: "https://arxiv.org/abs/2406.09246"
+    },
+    yu2019: {
+      authors: "Tianhe Yu, Deirdre Quillen, Zhanpeng He, Ryan Julian, Karol Hausman, Chelsea Finn, Sergey Levine",
+      year: "2019",
+      title: "Meta-World: A Benchmark and Evaluation for Multi-Task and Meta Reinforcement Learning",
+      venue: "CoRL 2019 (arXiv:1910.10897)",
+      url: "https://arxiv.org/abs/1910.10897"
+    },
+    cobbe2020: {
+      authors: "Karl Cobbe, Christopher Hesse, Jacob Hilton, John Schulman",
+      year: "2020",
+      title: "Leveraging Procedural Generation to Benchmark Reinforcement Learning",
+      venue: "ICML 2020 (arXiv:1912.01588)",
+      url: "https://arxiv.org/abs/1912.01588"
+    },
+    wang2021: {
+      authors: "Jane X. Wang, Michael King, Nicolas Porcel, Zeb Kurth-Nelson, Tina Zhu, et al.",
+      year: "2021",
+      title: "Alchemy: A Benchmark and Analysis Toolkit for Meta-Reinforcement Learning Agents",
+      venue: "NeurIPS 2021 Datasets & Benchmarks (arXiv:2102.02926)",
+      url: "https://arxiv.org/abs/2102.02926"
+    },
+    benjamins2021: {
+      authors: "Carolin Benjamins, Theresa Eimer, Frederik Schubert, André Biedenkapp, Bodo Rosenhahn, Frank Hutter, Marius Lindauer",
+      year: "2021",
+      title: "CARL: A Benchmark for Contextual and Adaptive Reinforcement Learning",
+      venue: "arXiv:2110.02102",
+      url: "https://arxiv.org/abs/2110.02102"
+    }
+  };
+
+  (function initCitations() {
+    const order = [];
+    const numOf = {};
+    function assign(key) {
+      if (!(key in numOf) && CITATIONS[key]) {
+        order.push(key);
+        numOf[key] = order.length;
+      }
+      return numOf[key];
+    }
+
+    document.querySelectorAll('sup.cite[data-cites]').forEach(sup => {
+      const keys = sup.dataset.cites.split(',').map(s => s.trim()).filter(Boolean);
+      const links = keys.map(k => {
+        const n = assign(k);
+        return n ? `<a href="#ref-${k}" data-cite-key="${k}">${n}</a>` : '';
+      }).filter(Boolean);
+      sup.innerHTML = links.join(',');
+    });
+
+    // Include remaining references in the bibliography list
+    Object.keys(CITATIONS).forEach(assign);
+
+    const refsList = document.getElementById('refs-list');
+    if (refsList) {
+      refsList.innerHTML = order.map(k => {
+        const c = CITATIONS[k];
+        return `<li id="ref-${k}">${c.authors} (${c.year}). <em>${c.title}.</em> <a href="${c.url}" target="_blank" rel="noopener">${c.venue}</a>.</li>`;
+      }).join('\n');
+    }
+
+    const tooltip = document.getElementById('cite-tooltip');
+    let hideTimer = null;
+
+    function showTooltip(link) {
+      const c = CITATIONS[link.dataset.citeKey];
+      if (!c) return;
+      clearTimeout(hideTimer);
+      tooltip.innerHTML =
+        `<div class="ct-title">${c.title}</div>` +
+        `<div class="ct-authors">${c.authors} (${c.year})</div>` +
+        `<div class="ct-meta"><a href="${c.url}" target="_blank" rel="noopener">${c.venue} ↗</a></div>`;
+      tooltip.classList.add('visible');
+      tooltip.setAttribute('aria-hidden', 'false');
+
+      const rect = link.getBoundingClientRect();
+      const tw = tooltip.offsetWidth;
+      const th = tooltip.offsetHeight;
+      let left = rect.left + rect.width / 2 - tw / 2;
+      left = Math.max(12, Math.min(left, window.innerWidth - tw - 12));
+      let top = rect.top - th - 8;
+      if (top < 12) top = rect.bottom + 8;
+      tooltip.style.left = `${left}px`;
+      tooltip.style.top = `${top}px`;
+    }
+
+    function scheduleHide() {
+      hideTimer = setTimeout(() => {
+        tooltip.classList.remove('visible');
+        tooltip.setAttribute('aria-hidden', 'true');
+      }, 160);
+    }
+
+    document.querySelectorAll('sup.cite a[data-cite-key]').forEach(link => {
+      link.addEventListener('mouseenter', () => showTooltip(link));
+      link.addEventListener('focus', () => showTooltip(link));
+      link.addEventListener('mouseleave', scheduleHide);
+      link.addEventListener('blur', scheduleHide);
+    });
+    tooltip.addEventListener('mouseenter', () => clearTimeout(hideTimer));
+    tooltip.addEventListener('mouseleave', scheduleHide);
+  })();
+
+  (function initSpsChart() {
+    const BATCHES = [64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384];
+    const SERIES = [
+      {
+        id: 'env_cuda',
+        label: 'Environment (CUDA)',
+        color: '#1d4ed8',
+        dashed: false,
+        pts: { 64: 43342.6, 128: 87438.6, 256: 172972.7, 512: 515815.9, 1024: 617504.1, 2048: 1095839.4, 4096: 1436455.9, 8192: 1596490.0, 16384: 1719547.1 }
+      },
+      {
+        id: 'ppo_rnn',
+        label: 'RNN PPO',
+        color: '#059669',
+        dashed: false,
+        pts: { 64: 16810.4, 128: 34284.3, 256: 67260.3, 512: 124031.9, 1024: 194229.5, 2048: 280699.2, 4096: 330129.1, 8192: 360802.3, 16384: 379751.5 }
+      },
+      {
+        id: 'ppo_tr',
+        label: 'Transformer PPO (5M)',
+        color: '#7c3aed',
+        dashed: false,
+        pts: { 64: 11095.2, 128: 32076.0, 256: 52821.8, 512: 79115.9, 1024: 107736.8 }
+      },
+      {
+        id: 'env_jax_gpu',
+        label: 'Environment (Pure JAX GPU)',
+        color: '#d97706',
+        dashed: true,
+        pts: { 64: 2940.6, 128: 5503.4, 256: 8477.8, 512: 12772.6, 1024: 13718.8, 2048: 16903.3, 4096: 17957.4, 8192: 17971.9, 16384: 18490.5 }
+      },
+      {
+        id: 'env_jax_cpu',
+        label: 'Environment (JAX CPU)',
+        color: '#64748b',
+        dashed: true,
+        pts: { 64: 237.1, 128: 283.7, 256: 297.9, 512: 388.0, 1024: 470.1, 2048: 545.8, 4096: 594.9, 8192: 604.4, 16384: 591.8 }
+      }
+    ];
+
+    const svg = document.getElementById('sps-chart');
+    const legendEl = document.getElementById('sps-legend');
+    const tooltip = document.getElementById('sps-tooltip');
+    if (!svg || !legendEl) return;
+
+    legendEl.innerHTML = SERIES.map(s =>
+      `<span class="legend-item"><span class="legend-swatch${s.dashed ? ' dashed' : ''}" style="background:${s.color};color:${s.color}"></span>${s.label}</span>`
+    ).join('');
+
+    let yScaleMode = 'log';
+    const W = 680, H = 320;
+    const M = { top: 20, right: 56, bottom: 44, left: 66 };
+    const pw = W - M.left - M.right;
+    const ph = H - M.top - M.bottom;
+
+    function fmtSps(v) {
+      if (v >= 1e6) return (v / 1e6).toFixed(2) + 'M';
+      if (v >= 1e3) return (v / 1e3).toFixed(1) + 'k';
+      return Math.round(v).toString();
+    }
+
+    function fmtB(b) {
+      return b >= 1024 ? (b / 1024) + 'k' : b.toString();
+    }
+
+    function xOf(b) {
+      const i = BATCHES.indexOf(b);
+      return M.left + (i / (BATCHES.length - 1)) * pw;
+    }
+
+    function yOf(v) {
+      if (yScaleMode === 'log') {
+        const lo = Math.log10(150), hi = Math.log10(2600000);
+        const t = (Math.log10(Math.max(v, 150)) - lo) / (hi - lo);
+        return M.top + (1 - t) * ph;
+      }
+      return M.top + (1 - Math.min(v, 1850000) / 1850000) * ph;
+    }
+
+    function render() {
+      const parts = [];
+
+      const yTicks = yScaleMode === 'log'
+        ? [300, 1000, 3000, 10000, 30000, 100000, 300000, 1000000]
+        : [0, 300000, 600000, 900000, 1200000, 1500000, 1800000];
+
+      yTicks.forEach(yv => {
+        const y = yOf(Math.max(yv, yScaleMode === 'log' ? 150 : 0));
+        parts.push(`<line x1="${M.left}" y1="${y.toFixed(1)}" x2="${W - M.right}" y2="${y.toFixed(1)}" stroke="#e2e8f0" stroke-width="1"/>`);
+        const lbl = yv === 0 ? '0' : (yv >= 1e6 ? (yv / 1e6).toFixed(yv % 1e6 === 0 ? 0 : 1) + 'M' : (yv >= 1e3 ? (yv / 1e3) + 'k' : yv.toString()));
+        parts.push(`<text x="${M.left - 10}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="#64748b" font-size="11" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">${lbl}</text>`);
+      });
+
+      BATCHES.forEach(b => {
+        const x = xOf(b);
+        parts.push(`<line x1="${x.toFixed(1)}" y1="${M.top}" x2="${x.toFixed(1)}" y2="${H - M.bottom}" stroke="#f1f5f9" stroke-width="1"/>`);
+        parts.push(`<text x="${x.toFixed(1)}" y="${H - M.bottom + 18}" text-anchor="middle" fill="#64748b" font-size="11" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">${fmtB(b)}</text>`);
+      });
+
+      parts.push(`<line x1="${M.left}" y1="${H - M.bottom}" x2="${W - M.right}" y2="${H - M.bottom}" stroke="#94a3b8" stroke-width="1.2"/>`);
+      parts.push(`<line x1="${M.left}" y1="${M.top}" x2="${M.left}" y2="${H - M.bottom}" stroke="#94a3b8" stroke-width="1.2"/>`);
+      parts.push(`<text x="${M.left + pw / 2}" y="${H - 6}" text-anchor="middle" fill="#334155" font-size="12" font-weight="600">Parallel Environments (B)</text>`);
+      parts.push(`<text transform="translate(16, ${M.top + ph / 2}) rotate(-90)" text-anchor="middle" fill="#334155" font-size="12" font-weight="600">Throughput (SPS)</text>`);
+
+      // Speedup brackets at B = 16,384 (log scale only so they stay crisp)
+      if (yScaleMode === 'log') {
+        const x16 = xOf(16384);
+        const yCuda = yOf(1719547.1);
+        const yPjax = yOf(18490.5);
+        const yCpu  = yOf(591.8);
+        parts.push(`<line x1="${(x16 + 8).toFixed(1)}" y1="${yCuda.toFixed(1)}" x2="${(x16 + 8).toFixed(1)}" y2="${yPjax.toFixed(1)}" stroke="#1d4ed8" stroke-width="1.2" stroke-dasharray="3 2" opacity="0.65"/>`);
+        parts.push(`<text x="${(x16 + 13).toFixed(1)}" y="${((yCuda + yPjax) / 2 + 4).toFixed(1)}" fill="#1d4ed8" font-size="10.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">93×</text>`);
+        parts.push(`<line x1="${(x16 + 8).toFixed(1)}" y1="${(yPjax + 3).toFixed(1)}" x2="${(x16 + 8).toFixed(1)}" y2="${yCpu.toFixed(1)}" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3 2" opacity="0.65"/>`);
+        parts.push(`<text x="${(x16 + 13).toFixed(1)}" y="${((yPjax + yCpu) / 2 + 4).toFixed(1)}" fill="#475569" font-size="10.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">31×</text>`);
+      }
+
+      // 1.0M SPS reference line
+      const y1m = yOf(1000000);
+      parts.push(`<line x1="${M.left}" y1="${y1m.toFixed(1)}" x2="${W - M.right}" y2="${y1m.toFixed(1)}" stroke="#0ea5e9" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.65"/>`);
+      parts.push(`<text x="${M.left + 6}" y="${(y1m - 5).toFixed(1)}" fill="#0284c7" font-size="10.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">1.0M SPS</text>`);
+
+      SERIES.forEach(s => {
+        const coords = BATCHES.filter(b => b in s.pts).map(b => [xOf(b), yOf(s.pts[b]), b, s.pts[b]]);
+        if (coords.length > 1) {
+          const pathD = coords.map((c, idx) => `${idx === 0 ? 'M' : 'L'}${c[0].toFixed(1)},${c[1].toFixed(1)}`).join(' ');
+          parts.push(`<path d="${pathD}" fill="none" stroke="${s.color}" stroke-width="2.3"${s.dashed ? ' stroke-dasharray="6 4"' : ''}/>`);
+        }
+        coords.forEach(([x, y]) => {
+          parts.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.4" fill="#ffffff" stroke="${s.color}" stroke-width="2.1"/>`);
+        });
+      });
+
+      parts.push(`<line id="sps-hover-line" x1="0" y1="${M.top}" x2="0" y2="${H - M.bottom}" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 3" opacity="0"/>`);
+      const colW = pw / (BATCHES.length - 1);
+      BATCHES.forEach(b => {
+        const x = xOf(b);
+        parts.push(`<rect class="sps-hit" data-b="${b}" x="${(x - colW / 2).toFixed(1)}" y="${M.top}" width="${colW.toFixed(1)}" height="${ph}" fill="transparent" style="cursor:crosshair"/>`);
+      });
+
+      svg.innerHTML = parts.join('');
+
+      const hoverLine = document.getElementById('sps-hover-line');
+      svg.querySelectorAll('.sps-hit').forEach(rect => {
+        rect.addEventListener('mouseenter', () => {
+          const b = Number(rect.dataset.b);
+          const x = xOf(b);
+          hoverLine.setAttribute('x1', x);
+          hoverLine.setAttribute('x2', x);
+          hoverLine.setAttribute('opacity', '0.9');
+
+          const rows = SERIES.filter(s => b in s.pts).map(s =>
+            `<div class="tt-row"><span style="color:${s.color};font-weight:600">${s.label}</span><span>${fmtSps(s.pts[b])} SPS</span></div>`
+          ).join('');
+          tooltip.innerHTML = `<div class="tt-head">Parallel envs B = ${b.toLocaleString()}</div>${rows}`;
+          tooltip.classList.add('visible');
+
+          const svgRect = svg.getBoundingClientRect();
+          const pxX = (x / W) * svgRect.width;
+          const ttW = tooltip.offsetWidth;
+          let left = pxX + 14;
+          if (left + ttW > svgRect.width - 6) left = pxX - ttW - 14;
+          tooltip.style.left = `${Math.max(4, left)}px`;
+          tooltip.style.top = `14px`;
+        });
+      });
+
+      svg.addEventListener('mouseleave', () => {
+        if (hoverLine) hoverLine.setAttribute('opacity', '0');
+        tooltip.classList.remove('visible');
+      });
+    }
+
+    document.querySelectorAll('#sps-scaling-fig .scale-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        yScaleMode = btn.dataset.scale;
+        document.querySelectorAll('#sps-scaling-fig .scale-btn').forEach(b => b.classList.toggle('active', b === btn));
+        render();
+      });
+    });
+
+    render();
+  })();
+
+  function initAutoShowcase(containerSelector, attrName) {
+    const btns = Array.from(document.querySelectorAll(`${containerSelector} .tab-btn`));
+    const panes = Array.from(document.querySelectorAll(`${containerSelector} .probe-pane`));
+    if (!btns.length) return;
+
+    function activate(idx, autoplay) {
+      const target = btns[idx].dataset[attrName];
+      btns.forEach((b, i) => {
+        b.classList.toggle('active', i === idx);
+        const bar = b.querySelector('.tab-progress');
+        if (bar) bar.style.width = '0%';
+      });
+      panes.forEach(pane => {
+        const isTarget = pane.dataset[attrName] === target;
+        pane.classList.toggle('active', isTarget);
+        const vid = pane.querySelector('video');
+        if (vid) {
+          if (isTarget) {
+            vid.currentTime = 0;
+            if (autoplay) vid.play().catch(() => {});
+          } else {
+            vid.pause();
+          }
+        }
+      });
+    }
+
+    btns.forEach((btn, idx) => {
+      btn.addEventListener('click', () => activate(idx, true));
+    });
+
+    panes.forEach((pane, idx) => {
+      const vid = pane.querySelector('video');
+      if (!vid) return;
+      vid.addEventListener('timeupdate', () => {
+        if (!pane.classList.contains('active') || !vid.duration) return;
+        const bar = btns[idx].querySelector('.tab-progress');
+        if (bar) bar.style.width = `${Math.min(100, (vid.currentTime / vid.duration) * 100)}%`;
+      });
+      vid.addEventListener('ended', () => {
+        if (!pane.classList.contains('active')) return;
+        const nextIdx = (idx + 1) % btns.length;
+        activate(nextIdx, true);
+      });
+    });
+  }
+
+  const PPO_DATA = {"scale":{"2.7m":{"s":[0.001,0.061,0.123,0.184,0.246,0.307,0.369,0.43,0.492,0.553,0.614,0.676,0.737,0.799,0.86,0.922,0.983,1.044,1.106,1.167,1.229,1.29,1.352,1.413,1.475,1.536,1.597,1.659,1.72,1.782,1.843,1.905,1.966,2.0],"lm":[0.64,5.61,9.08,11.38,11.02,12.23,12.36,13.6,14.35,14.81,14.47,14.95,15.38,15.15,15.37,14.98,16.93,16.31,16.73,17.79,16.25,17.41,17.27,17.33,18.23,18.18,17.73,18.12,18.67,18.41,18.79,18.09,18.41,18.59],"t6":[1.2,10.2,17.6,22.3,19.9,22.7,20.3,25.4,25.4,26.6,26.6,28.5,29.3,27.7,27.7,25.8,28.9,30.9,30.5,34.4,30.1,34.4,34.0,31.2,34.4,35.5,35.5,35.5,34.4,32.4,35.2,32.8,33.2,34.1],"t1":[0.8,11.3,18.4,22.7,18.0,23.4,21.9,25.4,27.3,27.0,25.8,26.6,29.7,26.2,27.3,27.0,31.2,28.9,29.3,31.6,28.1,30.5,30.9,28.5,32.8,32.0,34.8,34.0,34.0,30.9,35.2,30.9,33.2,32.1]},"5.7m":{"s":[0.001,0.061,0.123,0.184,0.246,0.307,0.369,0.43,0.492,0.553,0.614,0.676,0.737,0.799,0.86,0.922,0.983,1.044,1.106,1.167,1.229,1.29,1.352,1.413,1.475,1.536,1.597,1.659,1.72,1.782,1.843,1.905,1.966,2.0],"lm":[0.64,3.58,6.87,9.31,10.91,12.14,12.61,13.95,14.69,13.93,14.65,15.86,15.89,16.57,16.39,17.63,16.84,15.86,17.66,17.53,16.2,17.43,17.97,17.94,18.4,18.37,18.03,19.11,18.81,18.93,19.48,18.33,17.41,17.79],"t6":[0.8,7.0,12.9,16.8,19.9,22.7,25.8,29.3,26.6,24.2,27.0,29.3,26.6,30.9,31.6,30.9,33.2,33.2,34.0,35.2,31.6,30.9,32.0,34.8,35.2,36.3,34.8,33.6,34.0,34.8,37.1,35.9,31.2,33.4],"t1":[0.4,10.2,12.1,18.0,21.1,22.7,24.2,24.6,30.1,26.6,27.0,30.5,28.9,32.4,30.9,31.2,32.0,27.7,30.9,31.6,28.9,32.0,32.4,32.4,34.0,30.1,33.2,34.0,33.2,34.0,35.9,32.8,30.5,32.4]},"11.3m":{"s":[0.001,0.061,0.123,0.184,0.246,0.307,0.369,0.43,0.492,0.553,0.614,0.676,0.737,0.799,0.86,0.922,0.983,1.044,1.106,1.167,1.229,1.29,1.352,1.413,1.475,1.536,1.597,1.659,1.72,1.782,1.843,1.905,1.966,2.0],"lm":[0.5,5.35,8.25,11.26,11.65,12.67,13.49,13.41,13.73,14.94,15.87,15.61,15.93,15.91,16.87,16.53,16.34,16.59,17.54,17.53,17.76,17.5,18.08,18.15,17.92,17.84,19.0,18.89,19.46,18.84,18.61,20.24,18.33,18.54],"t6":[0.8,10.9,16.0,21.9,23.4,21.9,25.4,25.0,24.2,27.0,28.5,28.5,29.7,30.1,32.4,31.6,31.6,30.5,30.5,34.8,33.2,34.8,32.8,34.4,33.6,34.8,34.8,35.5,34.0,36.7,37.9,40.2,33.6,34.0],"t1":[1.2,9.4,15.6,21.9,21.5,24.2,24.2,24.6,23.1,27.7,26.6,30.1,29.3,32.0,30.1,30.1,32.4,30.5,33.6,31.6,33.2,31.6,34.8,34.4,34.4,31.6,35.2,35.2,34.4,34.0,32.4,34.4,32.4,33.7]},"24.4m":{"s":[0.001,0.079,0.157,0.236,0.315,0.393,0.472,0.551,0.629,0.708,0.786,0.865,0.944,1.022,1.101,1.18,1.258,1.337,1.416,1.494,1.573,1.652,1.73,1.809,1.887,1.966,2.0],"lm":[0.76,6.56,9.48,11.59,12.55,11.58,14.55,14.6,15.98,16.35,15.39,16.93,17.21,16.65,17.67,18.4,17.09,18.52,17.69,18.88,18.95,20.58,20.36,20.67,19.67,20.93,20.99],"t6":[2.3,15.2,19.1,21.9,23.4,23.8,27.0,25.0,27.7,30.5,29.7,29.7,34.4,31.6,35.2,35.2,34.8,34.8,33.6,37.1,38.3,37.1,35.9,36.7,35.9,39.1,37.2],"t1":[0.8,14.4,19.9,21.1,24.6,24.6,28.9,26.6,28.9,32.0,27.7,30.5,31.2,30.1,31.6,31.2,30.5,35.2,31.2,35.2,35.2,36.7,35.9,36.3,30.5,33.2,33.9]},"80.3m":{"s":[0.001,0.061,0.123,0.184,0.246,0.307,0.369,0.43,0.492,0.553,0.614,0.676,0.737,0.799,0.86,0.922,0.983,1.044,1.106,1.167,1.229,1.29,1.352,1.413,1.475,1.536,1.597,1.659,1.72,1.782,1.843,1.905,1.966,2.0],"lm":[0.43,4.26,9.2,9.79,10.52,12.76,13.42,13.64,14.53,15.25,14.46,16.1,16.15,15.92,16.7,17.08,16.82,17.68,18.31,18.29,18.46,19.35,19.08,20.04,20.76,20.55,21.15,20.56,22.03,21.51,22.65,21.92,23.6,22.78],"t6":[1.9,9.4,21.1,16.0,21.5,26.2,22.7,24.2,27.3,29.7,26.2,30.9,33.6,30.1,30.1,34.4,32.8,32.0,33.2,35.9,35.5,35.9,33.2,35.5,39.1,37.1,39.1,39.5,40.2,39.5,43.4,41.8,43.4,42.1],"t1":[0.8,10.2,18.0,17.2,20.7,25.0,30.5,24.2,29.3,27.0,23.8,33.6,28.1,28.1,28.1,33.2,30.1,30.5,30.5,28.9,28.9,35.2,32.4,32.0,35.2,31.2,34.0,32.4,36.7,34.0,35.2,34.0,40.6,37.6]},"186m":{"s":[0.001,0.039,0.079,0.118,0.157,0.197,0.236,0.275,0.315,0.354,0.393,0.433,0.472,0.511,0.551,0.59,0.629,0.668,0.708,0.747,0.786,0.826,0.865,0.904,0.944,0.983,1.022,1.062,1.101,1.14,1.18,1.219,1.258,1.298,1.337,1.376,1.416,1.455,1.494,1.534,1.573,1.612,1.652,1.691,1.73,1.769,1.809,1.848,1.887,1.927,1.966,2.0],"lm":[0.59,3.61,7.54,9.03,10.01,11.79,11.94,12.28,12.83,12.59,12.6,13.28,15.3,15.85,15.77,16.12,15.63,16.67,17.33,16.85,17.64,18.54,19.75,19.04,19.21,18.01,18.64,19.34,20.03,20.4,19.43,19.46,20.32,19.96,20.16,20.15,21.04,20.4,21.44,21.33,22.53,22.28,22.84,22.75,22.53,23.15,23.67,24.1,24.26,23.92,24.47,24.41],"t6":[1.9,7.8,16.0,17.2,20.3,21.9,22.7,21.1,23.1,21.9,21.5,25.4,32.0,26.6,30.1,30.1,30.9,31.2,33.6,33.6,33.6,37.5,35.5,35.9,35.2,30.5,35.9,34.8,37.1,39.5,34.8,35.9,36.7,37.1,37.5,37.1,37.1,37.9,40.2,39.8,40.2,42.6,40.6,40.2,43.4,44.5,42.6,44.9,43.0,47.3,44.9,44.9],"t1":[0.8,9.8,13.3,17.6,19.1,19.1,22.7,24.2,24.6,25.4,24.6,24.2,28.1,31.6,29.7,28.9,30.5,30.5,32.4,26.6,33.2,29.7,31.6,32.4,30.1,30.5,30.1,34.0,31.6,33.6,33.2,29.3,30.5,31.2,31.6,33.6,36.3,32.8,32.8,32.8,37.1,32.4,38.7,37.1,37.1,34.8,35.9,39.1,40.2,39.8,39.8,37.5]}},"trials":{"2.7m":{"avg3":[31.8,33.3,34.8,33.1,34.2,33.6],"last":[31.2,32.8,37.1,33.2,34.4,34.8]},"5.7m":{"avg3":[32.4,31.8,32.8,33.1,31.0,34.1],"last":[34.0,29.7,32.0,34.0,32.4,35.2]},"11.3m":{"avg3":[33.9,35.2,35.4,35.4,38.4,36.1],"last":[34.8,32.8,33.6,34.8,39.5,34.4]},"24.4m":{"avg3":[32.8,36.9,37.6,37.2,38.3,36.6],"last":[34.8,37.9,39.5,37.1,39.8,34.8]},"80.3m":{"avg3":[36.6,39.2,40.1,42.6,39.3,42.1],"last":[35.2,38.3,40.2,43.0,39.1,41.0]},"186m":{"avg3":[39.1,42.6,43.8,44.9,45.2,45.7],"last":[37.5,43.4,43.8,47.7,44.9,44.9]}}};
+
+  function emaArr(arr, alpha) {
+    if (!arr.length) return [];
+    const out = [arr[0]];
+    for (let i = 1; i < arr.length; i++) out.push(alpha * arr[i] + (1 - alpha) * out[i - 1]);
+    return out;
+  }
+
+  (function initScalingChart() {
+    const svg = document.getElementById('scaling-chart');
+    const legendEl = document.getElementById('scaling-legend');
+    const tooltip = document.getElementById('scaling-tooltip');
+    const metricToggle = document.getElementById('scaling-metric-toggle');
+    if (!svg || !legendEl) return;
+
+    let tabMode = 'curves';
+    let metricMode = 't6';
+
+    const SCALE_SERIES = [
+      { id: '2.7m',  label: '2.7M',  color: '#94a3b8' },
+      { id: '5.7m',  label: '5.7M',  color: '#64748b' },
+      { id: '11.3m', label: '11.3M', color: '#0ea5e9' },
+      { id: '24.4m', label: '24.4M', color: '#059669' },
+      { id: '80.3m', label: '80.3M', color: '#1d4ed8' },
+      { id: '186m',  label: '186M',  color: '#e11d48' }
+    ];
+
+    function renderCurves() {
+      metricToggle.style.display = '';
+      legendEl.innerHTML = SCALE_SERIES.map(s =>
+        `<span class="legend-item"><span class="legend-swatch" style="background:${s.color}"></span>${s.label}</span>`
+      ).join('');
+
+      const W = 680, H = 330;
+      const M = { top: 18, right: 24, bottom: 44, left: 58 };
+      const pw = W - M.left - M.right, ph = H - M.top - M.bottom;
+      const maxX = 2.05;
+      const maxY = metricMode === 'lm' ? 27.0 : 50.0;
+      const yTicks = metricMode === 'lm' ? [0, 5, 10, 15, 20, 25] : [0, 10, 20, 30, 40, 50];
+      const xTicks = [0, 0.5, 1.0, 1.5, 2.0];
+      const xOf = v => M.left + (v / maxX) * pw;
+      const yOf = v => M.top + (1 - Math.min(Math.max(v, 0), maxY) / maxY) * ph;
+      const parts = [];
+
+      yTicks.forEach(yv => {
+        const y = yOf(yv);
+        parts.push(`<line x1="${M.left}" y1="${y}" x2="${W - M.right}" y2="${y}" stroke="#e2e8f0" stroke-width="1"/>`);
+        const lbl = metricMode === 'lm' ? yv.toString() : yv + '%';
+        parts.push(`<text x="${M.left - 10}" y="${y + 4}" text-anchor="end" fill="#64748b" font-size="11" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">${lbl}</text>`);
+      });
+      xTicks.forEach(xv => {
+        const x = xOf(xv);
+        parts.push(`<line x1="${x}" y1="${M.top}" x2="${x}" y2="${H - M.bottom}" stroke="#f1f5f9" stroke-width="1"/>`);
+        const xl = xv === 0 ? '0' : (xv % 1 === 0 ? xv + 'B' : xv.toFixed(1) + 'B');
+        parts.push(`<text x="${x}" y="${H - M.bottom + 18}" text-anchor="middle" fill="#64748b" font-size="11" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">${xl}</text>`);
+      });
+      parts.push(`<line x1="${M.left}" y1="${H - M.bottom}" x2="${W - M.right}" y2="${H - M.bottom}" stroke="#94a3b8" stroke-width="1.2"/>`);
+      parts.push(`<line x1="${M.left}" y1="${M.top}" x2="${M.left}" y2="${H - M.bottom}" stroke="#94a3b8" stroke-width="1.2"/>`);
+      parts.push(`<text x="${M.left + pw / 2}" y="${H - 6}" text-anchor="middle" fill="#334155" font-size="12" font-weight="600">Environment Steps</text>`);
+      parts.push(`<text transform="translate(16, ${M.top + ph / 2}) rotate(-90)" text-anchor="middle" fill="#334155" font-size="12" font-weight="600">${metricMode === 'lm' ? 'Episode Mean Return (6 Trials)' : 'Trial 6 Success Rate (%)'}</text>`);
+
+      SCALE_SERIES.forEach(s => {
+        const dObj = PPO_DATA.scale[s.id];
+        if (!dObj || !dObj.s.length) return;
+        const xs = dObj.s, raw = dObj[metricMode], sm = emaArr(raw, 0.30);
+        const dRaw = xs.map((x, i) => `${i === 0 ? 'M' : 'L'}${xOf(x).toFixed(1)},${yOf(raw[i]).toFixed(1)}`).join(' ');
+        const dSm = xs.map((x, i) => `${i === 0 ? 'M' : 'L'}${xOf(x).toFixed(1)},${yOf(sm[i]).toFixed(1)}`).join(' ');
+        parts.push(`<path d="${dRaw}" fill="none" stroke="${s.color}" stroke-width="1.0" opacity="0.20"/>`);
+        parts.push(`<path d="${dSm}" fill="none" stroke="${s.color}" stroke-width="2.4"/>`);
+        const lx = xOf(xs[xs.length - 1]), ly = yOf(sm[sm.length - 1]);
+        parts.push(`<circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="3.6" fill="#ffffff" stroke="${s.color}" stroke-width="2.2"/>`);
+      });
+
+      parts.push(`<line id="scale-hover-line" x1="0" y1="${M.top}" x2="0" y2="${H - M.bottom}" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 3" opacity="0"/>`);
+      parts.push(`<rect id="scale-hit" x="${M.left}" y="${M.top}" width="${pw}" height="${ph}" fill="transparent" style="cursor:crosshair"/>`);
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      svg.innerHTML = parts.join('');
+
+      const hit = document.getElementById('scale-hit');
+      const hLine = document.getElementById('scale-hover-line');
+      hit.addEventListener('mousemove', e => {
+        const rect = svg.getBoundingClientRect();
+        const relX = ((e.clientX - rect.left) / rect.width) * W;
+        const stepB = Math.max(0, Math.min(2.0, ((relX - M.left) / pw) * maxX));
+        const xSvg = xOf(stepB);
+        hLine.setAttribute('x1', xSvg);
+        hLine.setAttribute('x2', xSvg);
+        hLine.setAttribute('opacity', '0.85');
+        const rows = SCALE_SERIES.map(s => {
+          const dObj = PPO_DATA.scale[s.id];
+          let bestI = 0, bestD = 1e9;
+          dObj.s.forEach((sv, idx) => { const diff = Math.abs(sv - stepB); if (diff < bestD) { bestD = diff; bestI = idx; } });
+          const val = dObj[metricMode][bestI];
+          return `<div class="tt-row"><span style="color:${s.color};font-weight:600">${s.label}</span><span>${metricMode === 'lm' ? val.toFixed(2) : val.toFixed(1) + '%'}</span></div>`;
+        }).join('');
+        tooltip.innerHTML = `<div class="tt-head">~${stepB.toFixed(2)}B steps</div>${rows}`;
+        tooltip.classList.add('visible');
+        const pxX = (xSvg / W) * rect.width;
+        const ttW = tooltip.offsetWidth;
+        let left = pxX + 14;
+        if (left + ttW > rect.width - 6) left = pxX - ttW - 14;
+        tooltip.style.left = `${Math.max(4, left)}px`;
+        tooltip.style.top = '12px';
+      });
+      hit.addEventListener('mouseleave', () => {
+        hLine.setAttribute('opacity', '0');
+        tooltip.classList.remove('visible');
+      });
+    }
+
+    function renderTrials() {
+      metricToggle.style.display = 'none';
+      legendEl.innerHTML = SCALE_SERIES.map(s =>
+        `<span class="legend-item"><span class="legend-swatch" style="background:${s.color}"></span>${s.label}</span>`
+      ).join('');
+
+      const W = 680, H = 330;
+      const M = { top: 20, right: 28, bottom: 44, left: 58 };
+      const pw = W - M.left - M.right, ph = H - M.top - M.bottom;
+      const xOf = k => M.left + ((k - 1) / 5) * pw;
+      const minY = 28, maxY = 50;
+      const yOf = v => M.top + (1 - (Math.min(Math.max(v, minY), maxY) - minY) / (maxY - minY)) * ph;
+      const parts = [];
+
+      [30, 35, 40, 45, 50].forEach(yv => {
+        const y = yOf(yv);
+        parts.push(`<line x1="${M.left}" y1="${y}" x2="${W - M.right}" y2="${y}" stroke="#e2e8f0" stroke-width="1"/>`);
+        parts.push(`<text x="${M.left - 10}" y="${y + 4}" text-anchor="end" fill="#64748b" font-size="11" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">${yv}%</text>`);
+      });
+      for (let k = 1; k <= 6; k++) {
+        const x = xOf(k);
+        parts.push(`<line x1="${x}" y1="${M.top}" x2="${x}" y2="${H - M.bottom}" stroke="#f1f5f9" stroke-width="1"/>`);
+        parts.push(`<text x="${x}" y="${H - M.bottom + 18}" text-anchor="middle" fill="#64748b" font-size="11" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">T${k}</text>`);
+      }
+
+      parts.push(`<line x1="${M.left}" y1="${H - M.bottom}" x2="${W - M.right}" y2="${H - M.bottom}" stroke="#94a3b8" stroke-width="1.2"/>`);
+      parts.push(`<line x1="${M.left}" y1="${M.top}" x2="${M.left}" y2="${H - M.bottom}" stroke="#94a3b8" stroke-width="1.2"/>`);
+      parts.push(`<text x="${M.left + pw / 2}" y="${H - 6}" text-anchor="middle" fill="#334155" font-size="12" font-weight="600">Trial Index (Within 6-Trial Episode at 2B Steps)</text>`);
+      parts.push(`<text transform="translate(16, ${M.top + ph / 2}) rotate(-90)" text-anchor="middle" fill="#334155" font-size="12" font-weight="600">Per-Trial Success Rate (%)</text>`);
+
+      SCALE_SERIES.forEach(s => {
+        const vals = PPO_DATA.trials[s.id].avg3;
+        const d = vals.map((v, i) => `${i === 0 ? 'M' : 'L'}${xOf(i + 1).toFixed(1)},${yOf(v).toFixed(1)}`).join(' ');
+        parts.push(`<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2.5"/>`);
+        vals.forEach((v, i) => {
+          parts.push(`<circle cx="${xOf(i + 1).toFixed(1)}" cy="${yOf(v).toFixed(1)}" r="3.9" fill="#ffffff" stroke="${s.color}" stroke-width="2.2"/>`);
+        });
+      });
+
+      const colW = pw / 5;
+      parts.push(`<line id="tr-hover-line" x1="0" y1="${M.top}" x2="0" y2="${H - M.bottom}" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 3" opacity="0"/>`);
+      for (let k = 1; k <= 6; k++) {
+        const x = xOf(k);
+        parts.push(`<rect class="tr-hit" data-k="${k}" x="${(x - colW / 2).toFixed(1)}" y="${M.top}" width="${colW.toFixed(1)}" height="${ph}" fill="transparent" style="cursor:crosshair"/>`);
+      }
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      svg.innerHTML = parts.join('');
+
+      const hLine = document.getElementById('tr-hover-line');
+      svg.querySelectorAll('.tr-hit').forEach(r => {
+        r.addEventListener('mouseenter', () => {
+          const k = Number(r.dataset.k);
+          const x = xOf(k);
+          hLine.setAttribute('x1', x); hLine.setAttribute('x2', x); hLine.setAttribute('opacity', '0.85');
+          const rows = SCALE_SERIES.map(s => {
+            const v = PPO_DATA.trials[s.id].avg3[k - 1];
+            const v1 = PPO_DATA.trials[s.id].avg3[0];
+            const delta = k > 1 ? ` (${v - v1 >= 0 ? '+' : ''}${(v - v1).toFixed(1)})` : '';
+            return `<div class="tt-row"><span style="color:${s.color};font-weight:600">${s.label}</span><span>${v.toFixed(1)}%${delta}</span></div>`;
+          }).join('');
+          tooltip.innerHTML = `<div class="tt-head">Trial ${k} at 2B steps (3-eval avg)</div>${rows}`;
+          tooltip.classList.add('visible');
+          const rect = svg.getBoundingClientRect();
+          const pxX = (x / W) * rect.width;
+          const ttW = tooltip.offsetWidth;
+          let left = pxX + 14;
+          if (left + ttW > rect.width - 6) left = pxX - ttW - 14;
+          tooltip.style.left = `${Math.max(4, left)}px`;
+          tooltip.style.top = '14px';
+        });
+      });
+      svg.addEventListener('mouseleave', () => { hLine.setAttribute('opacity', '0'); tooltip.classList.remove('visible'); });
+    }
+
+    function render() {
+      if (tabMode === 'curves') renderCurves();
+      else renderTrials();
+    }
+
+    document.querySelectorAll('#scaling-fig [data-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabMode = btn.dataset.tab;
+        document.querySelectorAll('#scaling-fig [data-tab]').forEach(b => b.classList.toggle('active', b === btn));
+        render();
+      });
+    });
+    document.querySelectorAll('#scaling-fig [data-metric]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        metricMode = btn.dataset.metric;
+        document.querySelectorAll('#scaling-fig [data-metric]').forEach(b => b.classList.toggle('active', b === btn));
+        render();
+      });
+    });
+    render();
+  })();
+
+  // --- AdA / Appendix-style Vector Spec Card Renderer for Worlds & OOD Probes ---
+  (function renderXlandVisuals() {
+    const COL3D = {
+      black:  ['#27272A', '#3F3F46', '#18181B'],
+      purple: ['#9333EA', '#A855F7', '#6B21A8'],
+      yellow: ['#FACC15', '#FDE047', '#CA8A04'],
+    };
+
+    const EYE_OPEN_SVG = `<svg class="xl-ico" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`;
+    const EYE_OFF_SVG = `<svg class="xl-ico" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-6.5 0-10-8-10-8a19.9 19.9 0 0 1 5.06-6.94"/><path d="M9.9 4.24A10.94 10.94 0 0 1 12 4c6.5 0 10 8 10 8a19.9 19.9 0 0 1-2.16 3.19"/><line x1="2" y1="2" x2="22" y2="22"/></svg>`;
+
+    function shapeSVG(entityStr, crossed = false, size = 22) {
+      const s = entityStr.trim().toLowerCase();
+      if (s === 'player') {
+        const w = Math.round(size * 0.72), h = size + 4;
+        return `<svg class="xl-ico" width="${w}" height="${h}" viewBox="0 0 18 26" aria-label="Player" title="Player">
+          <rect x="2" y="1.5" width="14" height="23" rx="7" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.1"/>
+          <rect x="4" y="16.5" width="10" height="6" rx="3" fill="#2563EB"/>
+          <circle cx="9" cy="8.5" r="3.1" fill="#2563EB"/>
+          <circle cx="9.9" cy="7.6" r="1.0" fill="#FFFFFF"/>
+        </svg>`;
+      }
+      const parts = s.split(/\s+/);
+      const colName = parts[0];
+      const shpName = parts[1] || '';
+      const [cTop, cLeft, cRight] = COL3D[colName] || ['#64748B', '#94A3B8', '#334155'];
+      const op = crossed ? '0.34' : '1';
+      let inner = '';
+      if (shpName === 'sphere') {
+        inner = `<circle cx="12" cy="12" r="9.4" fill="${cTop}" stroke="${cRight}" stroke-width="1.0" opacity="${op}"/>
+                 <circle cx="9.1" cy="8.6" r="2.9" fill="#FFFFFF" opacity="${crossed ? '0.12' : '0.32'}"/>`;
+      } else if (shpName === 'cube') {
+        inner = `<polygon points="12,2 21,7 12,12 3,7" fill="${cLeft}" opacity="${op}"/>
+                 <polygon points="3,7 12,12 12,22 3,17" fill="${cTop}" opacity="${op}"/>
+                 <polygon points="21,7 12,12 12,22 21,17" fill="${cRight}" opacity="${op}"/>`;
+      } else if (shpName === 'pyramid') {
+        inner = `<polygon points="12,1.6 2.6,18 11.4,21.8" fill="${cLeft}" opacity="${op}"/>
+                 <polygon points="12,1.6 11.4,21.8 21.4,17.4" fill="${cRight}" opacity="${op}"/>`;
+      } else if (shpName === 'wall') {
+        inner = `<polygon points="7,3 17,5.2 14,7.4 4,5.2" fill="${cLeft}" opacity="${op}"/>
+                 <polygon points="4,5.2 14,7.4 14,21.5 4,19.3" fill="${cTop}" opacity="${op}"/>
+                 <polygon points="17,5.2 14,7.4 14,21.5 17,19.3" fill="${cRight}" opacity="${op}"/>`;
+      }
+      const slash = crossed
+        ? `<line x1="3.2" y1="20.8" x2="20.8" y2="3.2" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round"/>`
+        : '';
+      const label = crossed ? `${entityStr} (consumed)` : entityStr;
+      return `<svg class="xl-ico" width="${size}" height="${size}" viewBox="0 0 24 24" aria-label="${label}" title="${label}">${inner}${slash}</svg>`;
+    }
+
+    function parsePredicate(expr) {
+      const m = expr.trim().match(/^(NOT\s+)?([A-Za-z0-9_]+)\(([^,]+),\s*([^)]+)\)$/i);
+      if (!m) return null;
+      const neg = Boolean(m[1]);
+      let pred = m[2].toUpperCase();
+      let predHidden = false;
+      if (pred === 'TOUCHING') pred = 'TOUCH';
+      if (pred === 'PRED_1') { pred = 'PRED ?'; predHidden = true; }
+      return { neg, pred, predHidden, a: m[3].trim(), b: m[4].trim() };
+    }
+
+    function predPillInner(p, sz) {
+      const negTag = p.neg ? `<span class="xl-not">NOT</span>` : '';
+      return `${shapeSVG(p.a, false, sz)}<span class="xl-pred">${negTag}${p.pred}</span>${shapeSVG(p.b, false, sz)}`;
+    }
+
+    document.querySelectorAll('.obs-strip').forEach(strip => {
+      const goalEl = strip.querySelector('[data-xl-goal]');
+      const rulesEl = strip.querySelector('[data-xl-rules]');
+      if (!goalEl || !rulesEl) return;
+
+      // Optional third column (Gemini Adaptation score)
+      let adaptText = '';
+      strip.querySelectorAll('.obs-cell-label').forEach(lbl => {
+        if (/adaptation/i.test(lbl.textContent || '')) {
+          const v = lbl.nextElementSibling;
+          if (v) adaptText = (v.textContent || '').trim();
+        }
+      });
+
+      const gp = parsePredicate(goalEl.dataset.xlGoal || '');
+      if (!gp) return;
+
+      const rawRules = (rulesEl.dataset.xlRules || '').trim();
+      const rawObjs = (strip.dataset.xlObjects || '').trim();
+      const rulePills = [];
+      let hiddenBannerCount = 0;
+      let hiddenRuleCount = 0;
+      let visibleRuleCount = 0;
+      let hasPartialPred = false;
+
+      if (rawRules && rawRules !== 'NONE') {
+        const parts = rawRules.split('|').map(s => s.trim()).filter(Boolean);
+        let rNum = 0;
+        for (const rawItem of parts) {
+          if (rawItem.startsWith('HIDDEN:')) {
+            const cm = rawItem.slice(7).match(/(\d+)/);
+            if (cm) hiddenBannerCount += Number(cm[1]);
+            continue;
+          }
+          const isHiddenRule = rawItem.startsWith('[H]');
+          const item = isHiddenRule ? rawItem.slice(3).trim() : rawItem;
+          const [lhsRaw, rhsRaw] = item.split('->').map(s => s.trim());
+          const p = parsePredicate(lhsRaw);
+          if (!p) continue;
+          if (p.predHidden) hasPartialPred = true;
+          if (isHiddenRule) hiddenRuleCount += 1;
+          else visibleRuleCount += 1;
+          rNum += 1;
+          const rhsIcons = [];
+          if (p.a.toLowerCase() !== 'player') rhsIcons.push(shapeSVG(p.a, true, 15));
+          if (p.b.toLowerCase() !== 'player') rhsIcons.push(shapeSVG(p.b, true, 15));
+          if (rhsRaw && rhsRaw.toLowerCase() !== 'destroy') {
+            rhsRaw.split(',').map(x => x.trim()).filter(Boolean).forEach(sp => {
+              rhsIcons.push(shapeSVG(sp, false, 15));
+            });
+          }
+          const visIcon = (isHiddenRule || p.predHidden)
+            ? `<span class="xl-vis-tag" title="Hidden from player">${EYE_OFF_SVG}</span>`
+            : `<span class="xl-vis-tag" title="Visible to player">${EYE_OPEN_SVG}</span>`;
+          rulePills.push(
+            `<span class="xl-pill rule-pill"><span class="xl-rnum">${rNum}</span>${predPillInner(p, 15)}<span class="xl-arrow">&rarr;</span>${rhsIcons.join('')}${visIcon}</span>`
+          );
+        }
+      }
+
+      const adaptChip = adaptText
+        ? `<span class="xl-adapt-chip"><span class="xl-adapt-lbl">Gemini Neon</span>${adaptText}</span>`
+        : '';
+
+      let objsBlockHTML = '';
+      if (rawObjs) {
+        const objItems = rawObjs.split(',').map(s => s.trim()).filter(Boolean).map(tok => {
+          const [ent, cnt] = tok.split(':').map(x => x.trim());
+          return `<span class="xl-obj-item">${shapeSVG(ent, false, 16)}<span>&times;${cnt || '1'}</span></span>`;
+        });
+        objsBlockHTML = `
+          <div class="xl-card-row">
+            <div class="xl-label">Initial<br>Objects</div>
+            <div class="xl-objs-grid">${objItems.join('')}</div>
+          </div>`;
+      }
+
+      let rulesBlockHTML = '';
+      if (rulePills.length > 0) {
+        rulesBlockHTML = `
+          <div class="xl-card-row rules-row">
+            <div class="xl-label">Rules</div>
+            <div class="xl-rules-col">${rulePills.join('')}</div>
+          </div>`;
+      }
+
+      // Visibility banner (matching AdA Figs. B.1–B.3 and Appendix C1a–C1c)
+      let bannerHTML = '';
+      if (rawRules === 'NONE') {
+        bannerHTML = `<div class="xl-banner visible">${EYE_OPEN_SVG}<span>No production rules &mdash; pure spatial memory &amp; navigation</span></div>`;
+      } else if (visibleRuleCount === 0 && (hiddenRuleCount > 0 || hiddenBannerCount > 0)) {
+        const nHid = hiddenRuleCount + hiddenBannerCount;
+        const txt = nHid === 1 ? 'Rule is hidden from the player' : `All ${nHid} rules are hidden from the player`;
+        bannerHTML = `<div class="xl-banner hidden">${EYE_OFF_SVG}<span>${txt}</span></div>`;
+      } else if (hiddenBannerCount > 0 || hiddenRuleCount > 0) {
+        const nHid = hiddenRuleCount + hiddenBannerCount;
+        const txt = nHid === 1 ? '1 additional rule is hidden from the player' : `${nHid} additional rules are hidden from the player`;
+        bannerHTML = `<div class="xl-banner hidden">${EYE_OFF_SVG}<span>Partial hiding: ${txt}</span></div>`;
+      } else if (hasPartialPred) {
+        bannerHTML = `<div class="xl-banner hidden">${EYE_OFF_SVG}<span>Partial hiding: rule predicate is hidden from the player</span></div>`;
+      } else {
+        bannerHTML = `<div class="xl-banner visible">${EYE_OPEN_SVG}<span>All production rules are visible to the player</span></div>`;
+      }
+
+      const card = document.createElement('div');
+      card.className = 'xl-card';
+      card.innerHTML = `
+        <div class="xl-card-row">
+          <div class="xl-label">Goal</div>
+          <div class="xl-goal-wrap">
+            <span class="xl-pill goal-pill">${predPillInner(gp, 18)}</span>
+            ${adaptChip}
+          </div>
+        </div>
+        ${objsBlockHTML}
+        ${rulesBlockHTML}
+        ${bannerHTML}
+      `;
+      strip.replaceWith(card);
+    });
+  })();
+
+  initAutoShowcase('#world-showcase', 'world');
+  initAutoShowcase('#probe-showcase', 'probe');
+</script>
+</body>
+</html>

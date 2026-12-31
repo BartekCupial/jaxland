@@ -1,0 +1,35 @@
+# Byte-compiled / Python packaging
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+.eggs/
+build/
+dist/
+wheels/
+
+# Virtual environments & env files
+.venv/
+venv/
+.env
+
+# Test, coverage & static analysis caches
+.pytest_cache/
+.jax_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Profiling, generated outputs & local agent state
+*.prof
+*.nsys-rep
+*.qdrep
+outputs/
+artifacts/
+.agents/
+.DS_Store
+.vscode/
+.idea/
+wandb
